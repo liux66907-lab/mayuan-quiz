@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>马原刷题</title>
+<meta name="theme-color" content="#4E0A11" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="马原刷题" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icons/icon-180.png" />
+<link rel="icon" type="image/png" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img class="emblem" src="./icons/icon-180.png" alt="" />
+    <div class="brand-text">
+      <h1>马克思主义基本原理</h1>
+      <p>刷题训练 · 智能错题集</p>
+    </div>
+  </div>
+  <div class="total"><b id="hero-total">0</b><span>题</span></div>
+</header>
+
+<main class="main" id="main">
+
+  <!-- 概览 -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <p class="eyebrow">马克思主义基本原理概论</p>
+      <h2>把每个知识点<br>练到条件反射</h2>
+      <p class="hero-desc">题库共 <strong id="hero-total2">0</strong> 题。做错的题自动进错题集，答对 3 次才移出。</p>
+      <div class="hero-actions">
+        <button class="btn solid block" id="btn-resume-main" disabled>
+          <span>继续刷题</span><em class="pill" id="resume-pill">0</em>
+        </button>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-start-random">随机刷题</button>
+          <button class="btn ghost" id="btn-start-order">顺序刷题</button>
+        </div>
+        <button class="btn ghost block" id="btn-start-wrong">错题重刷<em class="pill" id="home-wrong-count">0</em></button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><span class="stat-label">累计答题</span><span class="stat-value" id="stat-answered">0</span><span class="stat-foot">道题</span></div>
+      <div class="stat-card"><span class="stat-label">整体正确率</span><span class="stat-value" id="stat-acc">0<small>%</small></span><span class="stat-foot">历史累计</span></div>
+      <div class="stat-card"><span class="stat-label">待清错题</span><span class="stat-value" id="stat-wrong">0</span><span class="stat-foot">答对 3 次移出</span></div>
+      <div class="stat-card"><span class="stat-label">已掌握</span><span class="stat-value" id="stat-mastered">0</span><span class="stat-foot">已移出错题集</span></div>
+    </div>
+
+    <div class="card tips">
+      <h3>使用说明</h3>
+      <ul>
+        <li>单选题、判断题：点选项即判定，对错整框变色。</li>
+        <li>多选题：选中后点「提交答案」，选项变浅蓝表示已选。</li>
+        <li>离开刷题页面会自动记住位置，点「继续刷题」接着上次做。</li>
+        <li>答错自动进错题集，在错题集里累计答对 3 次即移出。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 刷题 -->
+  <section class="view" id="view-quiz">
+    <div class="qbar">
+      <div class="qbar-line"><span id="q-index">0 / 0</span><span class="qbar-mode" id="q-mode">顺序练习</span></div>
+      <div class="progress"><i id="q-progress"></i></div>
+      <button class="mini ghost" id="btn-end">结束</button>
+    </div>
+
+    <div class="card qcard">
+      <div class="qmeta">
+        <span class="tag type" id="q-type">单选题</span>
+        <span class="tag" id="q-no">第 1 题</span>
+        <span class="tag chapter" id="q-chapter" hidden></span>
+        <button class="tag mark" id="btn-add-wrong" hidden>加入错题集</button>
+      </div>
+      <p class="stem" id="q-stem"></p>
+      <div class="options" id="q-options"></div>
+      <div class="verdict" id="q-verdict" hidden></div>
+      <button class="btn primary block submit" id="btn-submit" hidden>提交答案</button>
+    </div>
+
+    <div class="qnav">
+      <button class="btn ghost" id="btn-prev">上一题</button>
+      <button class="btn primary" id="btn-next">下一题</button>
+    </div>
+  </section>
+
+  <!-- 错题集 -->
+  <section class="view" id="view-wrong">
+    <div class="section-head">
+      <h2>错题集<span class="count" id="wrong-count">0</span></h2>
+      <button class="mini ghost" id="btn-wrong-clear">清空</button>
+    </div>
+    <div class="wrong-list" id="wrong-list"></div>
+    <p class="empty" id="wrong-empty">还没有错题。刷题时答错的题会自动收集到这里。</p>
+  </section>
+
+  <!-- 统计 -->
+  <section class="view" id="view-stat">
+    <div class="section-head"><h2>学习统计</h2></div>
+    <div class="stat-grid wide">
+      <div class="stat-card"><span class="stat-label">累计答题</span><span class="stat-value" id="s-answered">0</span></div>
+      <div class="stat-card"><span class="stat-label">答对题次</span><span class="stat-value" id="s-correct">0</span></div>
+      <div class="stat-card"><span class="stat-label">待清错题</span><span class="stat-value" id="s-wrong">0</span></div>
+      <div class="stat-card"><span class="stat-label">已掌握</span><span class="stat-value" id="s-mastered">0</span></div>
+    </div>
+    <div class="card">
+      <h3>各章错题分布</h3>
+      <div class="chapter-bars" id="chapter-bars"></div>
+    </div>
+    <div class="card">
+      <h3>数据</h3>
+      <p class="hint">进度保存在本机浏览器里。清理 Safari 网站数据会清空记录，建议偶尔截屏备份统计页。</p>
+      <button class="btn ghost block danger" id="btn-reset">清空全部进度</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="home">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+    <span>概览</span>
+  </button>
+  <button class="tab" data-view="quiz">
+    <svg viewBox="0 0 24 24"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.2 19 5 20z"/></svg>
+    <span>刷题</span>
+  </button>
+  <button class="tab" data-view="wrong">
+    <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v15l-7-4-7 4V5a2 2 0 0 1 2-2z"/></svg>
+    <span>错题集</span>
+    <em class="dot" id="nav-wrong-badge" hidden>0</em>
+  </button>
+  <button class="tab" data-view="stat">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-7M22 20V8"/></svg>
+    <span>统计</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="./data1.js"></script>
+<script src="./data2.js"></script>
+<script src="./data3.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
