@@ -17,21 +17,22 @@ jobs:
       - name: download assets
         run: |
           set -e
-          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/TAwFCFaMdT"
-          curl -fsSL -o style.css "https://aka.doubaocdn.com/s/gzfAQS4WaG"
-          curl -fsSL -o app.js "https://aka.doubaocdn.com/s/GXiwZOeDCW"
-          curl -fsSL -o mayuan.js "https://aka.doubaocdn.com/s/xny32M82Ge"
-          curl -fsSL -o shigang.js "https://aka.doubaocdn.com/s/Wul12kEUCI"
-          curl -fsSL -o manifest.json "https://aka.doubaocdn.com/s/Q4LxvoaYif"
-          curl -fsSL -o sw.js "https://aka.doubaocdn.com/s/hlpsUqkeyV"
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/V4jfXMXJCU"
+          curl -fsSL -o style.css "https://aka.doubaocdn.com/s/sUYUxlrTT8"
+          curl -fsSL -o app.js "https://aka.doubaocdn.com/s/CFMSvSUxXd"
+          curl -fsSL -o mayuan.js "https://aka.doubaocdn.com/s/AHSRLSknhF"
+          curl -fsSL -o shigang.js "https://aka.doubaocdn.com/s/b0oCLm0jtz"
+          curl -fsSL -o manifest.json "https://aka.doubaocdn.com/s/YEX6qU9ybw"
+          curl -fsSL -o sw.js "https://aka.doubaocdn.com/s/Q5MPKG4bVB"
           ls -l index.html style.css app.js mayuan.js shigang.js manifest.json sw.js
+          grep -q 'shigang.js' index.html
+          grep -q 'bank-switch' style.css
           test -s mayuan.js
           test -s shigang.js
-          test -s index.html
       - name: commit
         run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add -A
-          git commit -m "sync site files" || echo "no changes"
+          git commit -m "sync site files v2" || echo "no changes"
           git push
