@@ -32,12 +32,12 @@ jobs:
           fetch shigang.js "https://aka.doubaocdn.com/s/b0oCLm0jtz"
           fetch manifest.json "https://aka.doubaocdn.com/s/YEX6qU9ybw"
           fetch sw.js "https://aka.doubaocdn.com/s/Q5MPKG4bVB"
-          fetch single.html "https://aka.doubaocdn.com/s/1OgjUvEYp5"
+          fetch single.html "https://aka.doubaocdn.com/s/9vCqcr1YhB"
           cat diag.txt
       - name: commit
         run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add -A
-          git commit -m "sync single v6" || echo "no changes"
+          git commit -m "sync single v7" || echo "no changes"
           git push
