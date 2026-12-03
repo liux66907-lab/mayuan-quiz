@@ -131,7 +131,7 @@
     if (h1) h1.textContent = m.name || '刷题';
     if (sub) sub.textContent = m.sub || '刷题训练 · 智能错题集';
     if (eb) eb.textContent = m.eyebrow || m.name || '';
-    document.title = (m.short || m.name || '刷题') + ' · 刷题';
+    document.title = '思政刷题';
     document.querySelectorAll('.bs-btn').forEach(function (b) {
       b.classList.toggle('active', b.dataset.bank === BANKKEY);
     });

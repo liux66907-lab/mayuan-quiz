@@ -110,8 +110,8 @@ ul{list-style:none}
 .btn-row .btn{flex:1;min-width:0}
 .btn.solid{background:linear-gradient(180deg,#F7E7BE,#D9B571);color:#4E0A11;box-shadow:0 6px 16px rgba(0,0,0,.22);font-weight:700}
 .btn.solid:disabled{
-  background:rgba(255,247,232,.14);color:rgba(255,247,232,.5);
-  box-shadow:none;border:1px solid rgba(243,224,180,.28);font-weight:500;
+  background:rgba(255,247,232,.2);color:rgba(255,247,232,.8);
+  box-shadow:none;border:1px solid rgba(243,224,180,.42);font-weight:600;
 }
 .btn.primary{background:linear-gradient(180deg,#C81E28,#A31722);color:#FFF6E8;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .btn.ghost{background:rgba(255,246,228,.08);color:#FFF3D6;border:1px solid rgba(243,224,180,.42)}
@@ -128,7 +128,7 @@ ul{list-style:none}
   padding:3px 9px;border-radius:99px;background:rgba(78,10,17,.16);color:#4E0A11;
 }
 .btn.ghost .pill{background:rgba(255,246,228,.16);color:#FFF3D6}
-.btn.solid:disabled .pill{background:rgba(255,247,232,.1);color:rgba(255,247,232,.55)}
+.btn.solid:disabled .pill{background:rgba(255,247,232,.16);color:rgba(255,247,232,.82)}
 
 /* ---------- 统计卡 ---------- */
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -641,7 +641,7 @@ a.push.apply(a,[{"id":"sgm138","no":138,"stem":"在 1927 年大革命失败以�
     if (h1) h1.textContent = m.name || '刷题';
     if (sub) sub.textContent = m.sub || '刷题训练 · 智能错题集';
     if (eb) eb.textContent = m.eyebrow || m.name || '';
-    document.title = (m.short || m.name || '刷题') + ' · 刷题';
+    document.title = '思政刷题';
     document.querySelectorAll('.bs-btn').forEach(function (b) {
       b.classList.toggle('active', b.dataset.bank === BANKKEY);
     });
