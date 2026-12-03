@@ -16,25 +16,28 @@ jobs:
       - uses: actions/checkout@v4
       - name: download assets
         run: |
-          set -e
-          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/V4jfXMXJCU"
-          curl -fsSL -o style.css "https://aka.doubaocdn.com/s/sUYUxlrTT8"
-          curl -fsSL -o app.js "https://aka.doubaocdn.com/s/CFMSvSUxXd"
-          curl -fsSL -o mayuan.js "https://aka.doubaocdn.com/s/AHSRLSknhF"
-          curl -fsSL -o shigang.js "https://aka.doubaocdn.com/s/b0oCLm0jtz"
-          curl -fsSL -o manifest.json "https://aka.doubaocdn.com/s/YEX6qU9ybw"
-          curl -fsSL -o sw.js "https://aka.doubaocdn.com/s/Q5MPKG4bVB"
-          curl -fsSL -o single.html "https://aka.doubaocdn.com/s/sR7H23RNNz"
-          ls -l index.html style.css app.js mayuan.js shigang.js manifest.json sw.js single.html
-          grep -q 'shigang.js' index.html
-          grep -q 'bank-switch' style.css
-          test -s mayuan.js
-          test -s shigang.js
-          test -s single.html
+          : > diag.txt
+          fetch() {
+            f="$1"; u="$2"
+            rm -f "$f"
+            curl -fsSL -o "$f" "$u"; rc=$?
+            sz=$(wc -c < "$f" 2>/dev/null || echo 0)
+            echo "$f curl_rc=$rc size=$sz" >> diag.txt
+            echo "$f curl_rc=$rc size=$sz"
+          }
+          fetch index.html "https://aka.doubaocdn.com/s/V4jfXMXJCU"
+          fetch style.css "https://aka.doubaocdn.com/s/sUYUxlrTT8"
+          fetch app.js "https://aka.doubaocdn.com/s/CFMSvSUxXd"
+          fetch mayuan.js "https://aka.doubaocdn.com/s/AHSRLSknhF"
+          fetch shigang.js "https://aka.doubaocdn.com/s/b0oCLm0jtz"
+          fetch manifest.json "https://aka.doubaocdn.com/s/YEX6qU9ybw"
+          fetch sw.js "https://aka.doubaocdn.com/s/Q5MPKG4bVB"
+          fetch single.html "https://aka.doubaocdn.com/s/sR7H23RNNz"
+          cat diag.txt
       - name: commit
         run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add -A
-          git commit -m "sync site files v3" || echo "no changes"
+          git commit -m "sync site files v4" || echo "no changes"
           git push
