@@ -1,8 +1,8 @@
 index.html curl_rc=0 size=7414
 style.css curl_rc=0 size=14952
-app.js curl_rc=0 size=17586
+app.js curl_rc=0 size=17637
 mayuan.js curl_rc=0 size=554884
 shigang.js curl_rc=0 size=538274
 manifest.json curl_rc=0 size=738
 sw.js curl_rc=0 size=1188
-single.html curl_rc=0 size=1186843
+single.html curl_rc=0 size=1186920

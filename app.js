@@ -265,9 +265,11 @@
         var mTxt = miss.map(function (i) { return LET[i] || (i + 1); }).join('、');
         var head = extra.length ? '回答错误' : '作答不完整';
         var tail = '正确答案 ' + ansTxt;
-        if (extra.length && miss.length) tail += ' · 错选 ' + eTxt + '，漏选 ' + mTxt;
-        else if (extra.length) tail += ' · 错选 ' + eTxt;
-        else tail += ' · 漏选 ' + mTxt;
+        if (q.answer.length > 1) {
+          if (extra.length && miss.length) tail += ' · 错选 ' + eTxt + '，漏选 ' + mTxt;
+          else if (extra.length) tail += ' · 错选 ' + eTxt;
+          else tail += ' · 漏选 ' + mTxt;
+        }
         v.innerHTML = '<b>' + head + '</b><span class="why">' + tail + '</span>';
       }
     } else {
