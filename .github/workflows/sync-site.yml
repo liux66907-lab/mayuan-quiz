@@ -1,0 +1,37 @@
+name: sync-site
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download assets
+        run: |
+          set -e
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/TAwFCFaMdT"
+          curl -fsSL -o style.css "https://aka.doubaocdn.com/s/gzfAQS4WaG"
+          curl -fsSL -o app.js "https://aka.doubaocdn.com/s/GXiwZOeDCW"
+          curl -fsSL -o mayuan.js "https://aka.doubaocdn.com/s/xny32M82Ge"
+          curl -fsSL -o shigang.js "https://aka.doubaocdn.com/s/Wul12kEUCI"
+          curl -fsSL -o manifest.json "https://aka.doubaocdn.com/s/Q4LxvoaYif"
+          curl -fsSL -o sw.js "https://aka.doubaocdn.com/s/hlpsUqkeyV"
+          ls -l index.html style.css app.js mayuan.js shigang.js manifest.json sw.js
+          test -s mayuan.js
+          test -s shigang.js
+          test -s index.html
+      - name: commit
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "sync site files" || echo "no changes"
+          git push
