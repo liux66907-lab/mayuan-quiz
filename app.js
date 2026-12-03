@@ -1,26 +1,19 @@
 (function () {
   'use strict';
 
-  var BANK = window.__BANK__ ||
-    (window.__BANK_QS__ ? { meta: window.__BANK_META__ || { count: 0 }, questions: window.__BANK_QS__ } : null) ||
-    { meta: { count: 0 }, questions: [] };
-  var QS = BANK.questions || [];
-  window.__BANK__ = BANK;
-  var KEY = 'mayuan.pwa.v1';
+  var BANKS = window.__BANKS__ || {};
   var LET = 'ABCDEFGH';
-
-  var QID = {};
-  var QORDER = {};
-  QS.forEach(function (q, i) { QID[q.id] = q; QORDER[q.id] = i; });
-
-  var P = { answered: 0, correct: 0, wrong: {}, mastered: 0, cur: null };
+  var BANKKEY = 'mayuan';
+  var QS = [], QID = {}, QORDER = {}, P = null;
   var VIEW = 'home';
 
   function el(id) { return document.getElementById(id); }
+  function blank() { return { answered: 0, correct: 0, wrong: {}, mastered: 0, cur: null }; }
+  function storageKey(k) { return k === 'mayuan' ? 'mayuan.pwa.v1' : k + '.pwa.v1'; }
 
   function load() {
     try {
-      var raw = localStorage.getItem(KEY);
+      var raw = localStorage.getItem(storageKey(BANKKEY));
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || typeof o !== 'object') return null;
@@ -29,7 +22,7 @@
   }
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { }
+    try { localStorage.setItem(storageKey(BANKKEY), JSON.stringify(P)); } catch (e) { }
   }
 
   var toastTimer = null;
@@ -128,9 +121,28 @@
     try { window.scrollTo(0, 0); } catch (e) { }
   }
 
+  function bankMeta() {
+    return (BANKS[BANKKEY] && BANKS[BANKKEY].meta) || { name: '', sub: '', count: QS.length };
+  }
+
+  function renderBankChrome() {
+    var m = bankMeta();
+    var h1 = el('brand-title'), sub = el('brand-sub'), eb = el('hero-eyebrow');
+    if (h1) h1.textContent = m.name || '刷题';
+    if (sub) sub.textContent = m.sub || '刷题训练 · 智能错题集';
+    if (eb) eb.textContent = m.eyebrow || m.name || '';
+    document.title = (m.short || m.name || '刷题') + ' · 刷题';
+    document.querySelectorAll('.bs-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.bank === BANKKEY);
+    });
+    var desc = el('hero-desc-count');
+    if (desc) desc.textContent = QS.length;
+  }
+
   function renderHome() {
     el('hero-total').textContent = QS.length;
-    el('hero-total2').textContent = QS.length;
+    var d2 = el('hero-desc-count');
+    if (d2) d2.textContent = QS.length;
     var p = P;
     var acc = p.answered ? Math.round((p.correct / p.answered) * 100) : 0;
     el('stat-answered').textContent = p.answered;
@@ -244,9 +256,20 @@
       v.hidden = false;
       v.className = 'verdict ' + (c.ok ? 'right' : 'wrong');
       var ansTxt = q.answer.map(function (i) { return LET[i] || String(i + 1); }).join('、');
-      v.innerHTML = c.ok
-        ? '<b>回答正确</b><span class="why">' + (q.answer.length > 1 ? '答案 ' : '答案 ') + ansTxt + '</span>'
-        : '<b>回答错误</b><span class="why">正确答案 ' + ansTxt + '</span>';
+      if (c.ok) {
+        v.innerHTML = '<b>回答正确</b><span class="why">答案 ' + ansTxt + '</span>';
+      } else {
+        var extra = c.picks.filter(function (i) { return q.answer.indexOf(i) < 0; });
+        var miss = q.answer.filter(function (i) { return c.picks.indexOf(i) < 0; });
+        var eTxt = extra.map(function (i) { return LET[i] || (i + 1); }).join('、');
+        var mTxt = miss.map(function (i) { return LET[i] || (i + 1); }).join('、');
+        var head = extra.length ? '回答错误' : '作答不完整';
+        var tail = '正确答案 ' + ansTxt;
+        if (extra.length && miss.length) tail += ' · 错选 ' + eTxt + '，漏选 ' + mTxt;
+        else if (extra.length) tail += ' · 错选 ' + eTxt;
+        else tail += ' · 漏选 ' + mTxt;
+        v.innerHTML = '<b>' + head + '</b><span class="why">' + tail + '</span>';
+      }
     } else {
       v.hidden = true;
     }
@@ -278,7 +301,8 @@
       top.className = 'wq-top';
       var chip = document.createElement('span');
       chip.className = 'chip';
-      chip.textContent = (q.chapter || '未分章') + ' · ' + (q.type === 'multi' ? '多选' : q.type === 'judge' ? '判断' : '单选');
+      var kind = q.type === 'multi' ? '多选题' : q.type === 'judge' ? '判断题' : '单选题';
+      chip.textContent = q.chapter ? q.chapter + ' · ' + kind.replace('题', '') : kind;
       top.appendChild(chip);
 
       var stem = document.createElement('p');
@@ -335,7 +359,7 @@
     Object.keys(P.wrong).forEach(function (id) {
       var q = QID[id];
       if (!q) return;
-      var c = q.chapter || '未分章';
+      var c = q.chapter || (q.type === 'multi' ? '多选题' : q.type === 'judge' ? '判断题' : '单选题');
       by[c] = (by[c] || 0) + 1;
     });
     var keys = Object.keys(by).sort();
@@ -366,10 +390,48 @@
     });
   }
 
+  /* ---------------- 题库切换 ---------------- */
+
+  function useBank(key, goHome) {
+    BANKKEY = key;
+    var b = BANKS[key] || { meta: { name: '', count: 0 }, questions: [] };
+    QS = b.questions || [];
+    QID = {}; QORDER = {};
+    QS.forEach(function (q, i) { QID[q.id] = q; QORDER[q.id] = i; });
+    var saved = load();
+    P = blank();
+    if (saved) {
+      P.answered = saved.answered || 0;
+      P.correct = saved.correct || 0;
+      P.wrong = saved.wrong || {};
+      P.mastered = saved.mastered || 0;
+      P.cur = saved.cur || null;
+      if (P.cur && (!P.cur.ids || !P.cur.ids.length)) P.cur = null;
+      if (P.cur) {
+        // 丢弃题库里已不存在的 id
+        P.cur.ids = P.cur.ids.filter(function (id) { return QID[id]; });
+        if (!P.cur.ids.length) P.cur = null;
+      }
+    }
+    renderBankChrome();
+    renderHome();
+    if (goHome) showView('home');
+  }
+
   /* ---------------- 事件 ---------------- */
 
   document.querySelectorAll('.tab').forEach(function (b) {
     b.addEventListener('click', function () { showView(b.dataset.view); });
+  });
+
+  document.querySelectorAll('.bs-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.bank;
+      if (!BANKS[k] || k === BANKKEY) return;
+      save();
+      useBank(k, true);
+      toast(b.textContent + ' 题库已切换');
+    });
   });
 
   el('btn-resume-main').addEventListener('click', function () {
@@ -442,8 +504,8 @@
   });
 
   el('btn-reset').addEventListener('click', function () {
-    if (!confirm('清空全部答题进度？此操作不可恢复。')) return;
-    P = { answered: 0, correct: 0, wrong: {}, mastered: 0, cur: null };
+    if (!confirm('清空当前题库的全部答题进度？此操作不可恢复。')) return;
+    P = blank();
     save();
     showView('home');
     toast('进度已清空');
@@ -454,16 +516,7 @@
 
   /* ---------------- 启动 ---------------- */
 
-  var saved = load();
-  if (saved) {
-    P.answered = saved.answered || 0;
-    P.correct = saved.correct || 0;
-    P.wrong = saved.wrong || {};
-    P.mastered = saved.mastered || 0;
-    P.cur = saved.cur || null;
-    if (P.cur && (!P.cur.ids || !P.cur.ids.length)) P.cur = null;
-  }
-  renderHome();
+  useBank(BANKKEY, false);
   showView('home');
 
   if ('serviceWorker' in navigator) {
@@ -476,11 +529,14 @@
   window.__MAYUAN__ = {
     state: function () {
       return {
+        bank: BANKKEY, total: QS.length,
         answered: P.answered, correct: P.correct,
         wrong: Object.keys(P.wrong).length, mastered: P.mastered,
         cur: P.cur ? { mode: P.cur.mode, idx: P.cur.idx, len: P.cur.ids.length } : null
       };
     },
+    banks: function () { return Object.keys(BANKS); },
+    use: function (k) { useBank(k, true); },
     findIndex: function (type) {
       for (var i = 0; i < QS.length; i++) if (QS[i].type === type) return i;
       return -1;

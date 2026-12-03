@@ -1,12 +1,11 @@
-const CACHE = 'mayuan-pwa-v4';
+const CACHE = 'sizheng-pwa-v1';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
-  './data1.js',
-  './data2.js',
-  './data3.js',
+  './mayuan.js',
+  './shigang.js',
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-192.png',

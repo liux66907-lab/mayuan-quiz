@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
-<title>马原刷题</title>
+<title>思政刷题</title>
 <meta name="theme-color" content="#4E0A11" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="马原刷题" />
+<meta name="apple-mobile-web-app-title" content="思政刷题" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-180.png" />
 <link rel="icon" type="image/png" href="./icons/icon-192.png" />
@@ -20,8 +20,8 @@
   <div class="brand">
     <img class="emblem" src="./icons/icon-180.png" alt="" />
     <div class="brand-text">
-      <h1>马克思主义基本原理</h1>
-      <p>刷题训练 · 智能错题集</p>
+      <h1 id="brand-title">马克思主义基本原理</h1>
+      <p id="brand-sub">刷题训练 · 智能错题集</p>
     </div>
   </div>
   <div class="total"><b id="hero-total">0</b><span>题</span></div>
@@ -31,10 +31,15 @@
 
   <!-- 概览 -->
   <section class="view active" id="view-home">
+    <div class="bank-switch" id="bank-switch" role="tablist" aria-label="题库切换">
+      <button class="bs-btn active" data-bank="mayuan" role="tab" type="button">马原</button>
+      <button class="bs-btn" data-bank="shigang" role="tab" type="button">史纲</button>
+    </div>
+
     <div class="hero">
-      <p class="eyebrow">马克思主义基本原理概论</p>
+      <p class="eyebrow" id="hero-eyebrow">马克思主义基本原理概论</p>
       <h2>把每个知识点<br>练到条件反射</h2>
-      <p class="hero-desc">题库共 <strong id="hero-total2">0</strong> 题。做错的题自动进错题集，答对 3 次才移出。</p>
+      <p class="hero-desc">当前题库共 <strong id="hero-desc-count">0</strong> 题。做错的题自动进错题集，答对 3 次才移出。</p>
       <div class="hero-actions">
         <button class="btn solid block" id="btn-resume-main" disabled>
           <span>继续刷题</span><em class="pill" id="resume-pill">0</em>
@@ -61,6 +66,7 @@
         <li>多选题：选中后点「提交答案」，选项变浅蓝表示已选。</li>
         <li>离开刷题页面会自动记住位置，点「继续刷题」接着上次做。</li>
         <li>答错自动进错题集，在错题集里累计答对 3 次即移出。</li>
+        <li>顶部「马原 / 史纲」可切换题库，两套进度各自独立保存。</li>
       </ul>
     </div>
   </section>
@@ -118,7 +124,7 @@
     <div class="card">
       <h3>数据</h3>
       <p class="hint">进度保存在本机浏览器里。清理 Safari 网站数据会清空记录，建议偶尔截屏备份统计页。</p>
-      <button class="btn ghost block danger" id="btn-reset">清空全部进度</button>
+      <button class="btn ghost block danger" id="btn-reset">清空当前题库进度</button>
     </div>
   </section>
 
@@ -146,9 +152,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./data1.js"></script>
-<script src="./data2.js"></script>
-<script src="./data3.js"></script>
+<script src="./mayuan.js"></script>
+<script src="./shigang.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
